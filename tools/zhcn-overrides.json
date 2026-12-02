@@ -296,5 +296,6 @@
   "Bagnon": "Bagnon",
   "NeedRoll": "NeedRoll",
   "PrettyTooltip": "PrettyTooltip",
-  "A quest item no quest in your log asks for, or the starter of a quest you've done, fades with a small check. Search done to find them.": "任务日志中没有任何任务需要的任务物品，或你已完成任务的起始物品，会淡出并显示一个小对勾。搜索“完成”即可找到它们。"
+  "A quest item no quest in your log asks for, or the starter of a quest you've done, fades with a small check. Search done to find them.": "任务日志中没有任何任务需要的任务物品，或你已完成任务的起始物品，会淡出并显示一个小对勾。搜索“完成”即可找到它们。",
+  "%s: an accent needs a key, a label and 1 to 5 colors, each { r, g, b }.": "%s：强调色需要 key、label 和 1 到 5 种颜色，每种为 { r, g, b }。"
 }

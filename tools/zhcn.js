@@ -335,6 +335,14 @@ function technicalLiteralsFromSource(key, value) {
     }
   }
 
+  // 3. Brace-enclosed code/table literals originating from English source (e.g. { r, g, b })
+  const braceMatches = source.match(/\{[ \t]*[A-Za-z_][A-Za-z0-9_]*(?:[ \t]*,[ \t]*[A-Za-z_][A-Za-z0-9_]*)*[ \t]*\}/g) || [];
+  for (const m of braceMatches) {
+    if (translated.includes(m)) {
+      found.add(m);
+    }
+  }
+
   return [...found].sort((a, b) => b.length - a.length);
 }
 
