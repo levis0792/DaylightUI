@@ -135,8 +135,9 @@ const ALLOWED_ENGLISH = new Set([
   "PTR", "Beta", "WoW", "XP", "HUD", "ms", "Alt", "Ctrl", "Shift", "Esc", "Delete", "DELETE",
   "FPS", "RGB", "RGBA", "HEX", "URL", "API", "LUA", "XML", "CPU", "GPU", "KB", "MB", "GB", "px", "pt", "dpi", "IDs", "v2", "v3",
   // AddOn and font names stay as published so players can find them.
-  "Ace3", "Attune", "Auctionator", "Baganator", "Bagnon", "BuffLedger", "Deadly Boss Mods", "Dewdrop", "OPie",
-  "Plater", "Platynator", "PrettyTooltip", "Questie", "Raider.IO", "RestedXP Guides", "Threat Plates", "TSM",
+  "Ace3", "Attune", "Auctionator", "Baganator", "Bagnon", "BigWigs", "BuffLedger", "DBM", "Deadly Boss Mods",
+  "Dewdrop", "Forever Dungeon Journal", "Hekili", "NeedRoll", "OPie", "Plater", "Platynator", "PrettyTooltip",
+  "Questie", "Raider.IO", "RestedXP Guides", "Spoken", "Spoken: Places", "Threat Plates", "TSM",
   "Archivo Narrow", "Arial Narrow", "Barlow Condensed", "Expressway",
   "Fira Sans", "Lato", "PT Sans Narrow", "Poppins", "Russo One",
   // Font preview label shown by the picker; keep the rendered sample.
@@ -1133,7 +1134,7 @@ function buildSystemPrompt(glossary, opts = {}) {
     "- Loot Rolls: Need=需求, Greed=贪婪, Pass=放弃 (never 通过), Pick ticks=选择标记 (never 跳数), With one roll=单个掷骰时.",
     "- UI & Bars: Fight pill=战斗胶囊 (never 药丸), portrait ring=头像环 (never 光环), Flight timer=飞行计时器, Welcome on landing=抵达欢迎, Swing timer=攻击计时条, Power bar=资源条, bar=计量条/计时条 (never 动作条 unless English says action bar), handle=控制柄.",
     "- Totems: Air totem=空气图腾, Earth totem=大地图腾, Fire totem=火焰图腾, Water totem=水之图腾.",
-    "Keep PvP, PvE, RP, DPS, HPS, NPC, UI, addon names (Raider.IO, Auctionator, TSM, Questie, etc.), slash commands, font names, URLs and code identifiers in English.",
+    "Keep PvP, PvE, RP, DPS, HPS, NPC, UI, slash commands, font names, URLs and code identifiers in English. Add-on names (Hekili, Spoken, Auctionator, BigWigs, Deadly Boss Mods, Baganator, Bagnon, Questie, Attune, OPie, NeedRoll, PrettyTooltip, RestedXP Guides, Forever Dungeon Journal, Raider.IO, TSM, etc.) must NEVER be translated, paraphrased, or extended with parenthetical notes (e.g. keep 'Hekili' as 'Hekili', never 'Hekili（技能循环助手）'; keep 'Spoken' as 'Spoken', never '语音').",
     "Exact reviewed entries in approved_translation_memory outrank guesses. Use source_location and nearby_ui_text to disambiguate short UI labels; never return them as translations.",
   ];
 

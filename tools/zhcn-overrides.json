@@ -285,5 +285,16 @@
   "Well Fed": "进食充分",
   "Also reminds you this many minutes before Well Fed runs out. At 0, never early.": "在“进食充分”结束前这么多分钟也提醒你。设为 0 则从不提前提醒。",
   "Right-click a spell group, a class buff, Well Fed or a scroll to choose what the icon uses. Scroll over a spell to choose its rank.": "右键点击法术组、职业增益、“进食充分”或卷轴，可选择图标使用的法术。将鼠标悬停在法术上滚动可选择其等级。",
-  "Well Fed show below, in minutes": "“进食充分”剩余低于此分钟数时显示"
+  "Well Fed show below, in minutes": "“进食充分”剩余低于此分钟数时显示",
+  "Hekili": "Hekili",
+  "Spoken": "Spoken",
+  "Spoken: Places": "Spoken: Places",
+  "Auctionator": "Auctionator",
+  "BigWigs": "BigWigs",
+  "Deadly Boss Mods": "Deadly Boss Mods",
+  "Baganator": "Baganator",
+  "Bagnon": "Bagnon",
+  "NeedRoll": "NeedRoll",
+  "PrettyTooltip": "PrettyTooltip",
+  "A quest item no quest in your log asks for, or the starter of a quest you've done, fades with a small check. Search done to find them.": "任务日志中没有任何任务需要的任务物品，或你已完成任务的起始物品，会淡出并显示一个小对勾。搜索“完成”即可找到它们。"
 }
