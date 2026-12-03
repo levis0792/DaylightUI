@@ -305,5 +305,19 @@
   "Remove sticky": "取消置顶",
   "+1 level": "+1 级",
   "Preview Last light": "预览最后之光",
-  "How far the frames' angled ends lean, as a share of each bar's height, on every unit frame and bar that follows it (each can have its own angle on its page). 21% is the usual look, 100% is 45 degrees.": "每个跟随此设置的框体和计量条的斜角端倾斜幅度，以各自高度的比例表示（每个都可在其页面设置独立斜角）。21% 为常规外观，100% 为 45 度。"
+  "How far the frames' angled ends lean, as a share of each bar's height, on every unit frame and bar that follows it (each can have its own angle on its page). 21% is the usual look, 100% is 45 degrees.": "每个跟随此设置的框体和计量条的斜角端倾斜幅度，以各自高度的比例表示（每个都可在其页面设置独立斜角）。21% 为常规外观，100% 为 45 度。",
+  "Capture chip height": "占领标记高度",
+  "Capture chip width": "占领标记宽度",
+  "A chip for each base being taken, with its map icon and short name, and a line in the taker's color that drains until the base falls.": "每个正在被夺取的基地对应一个占领标记，显示其地图图标和简称，还有一条以夺取方颜色表示的进度线，会持续减少直到基地陷落。",
+  "Each chip shows the time left before its base falls, beside its icon. When off, only the line drains.": "每个占领标记会在其图标旁显示该基地陷落前的剩余时间。关闭后，只有进度线会减少。",
+  "Battleground summary text size": "战场概览文字大小",
+  "Both halves of the Alliance and Horde summary together.": "将联盟与部落概览的两半合并显示。",
+  "A line over the summary saying which side reaches the score first at the bases held now, and when.": "概览上方的一行文字，说明以当前占据的基地计算，哪一方会先达到胜利分数以及何时达到。",
+  "The summary, winner line and chips together. Works with the size of their handle in unlock mode (/dui unlock).": "概览、获胜提示行和占领标记会一起移动。在解锁模式（/dui unlock）中会随其控制柄的大小调整。",
+  "/dui bgstart - preview the battleground start countdown": "/dui bgstart - 预览战场开局倒计时",
+  "Preview the battleground start countdown": "预览战场开局倒计时",
+  "A start countdown in Daylight UI's look in every battleground. In Alterac Valley and Arathi Basin, each side's towers and graveyards (or bases held) under the score, and a chip for each base being taken that drains until it falls. In Arathi Basin it also tells you which side wins first and when. Shift-click a chip to tell your team in chat.": "在每个战场中显示 Daylight UI 风格的开局倒计时。在奥特兰克山谷和阿拉希盆地中，比分下方会显示每方的塔楼与墓地（或已占据的基地），以及每个正在被夺取的基地的占领标记，其进度会持续减少直到基地陷落。在阿拉希盆地中，还会告诉你是哪一方先达到胜利分数以及何时达到。Shift+点击占领标记可在聊天中告知你的队伍。",
+  "Daylight UI can now show battleground timers: a start countdown in its own look, and in Alterac Valley and Arathi Basin what each side holds and how long until each base being taken falls. Turn them on?": "Daylight UI 现在可以显示战场计时：自有风格的开局倒计时，以及在奥特兰克山谷和阿拉希盆地中每方占据的情况，以及每个正在被夺取的基地还需多久陷落。要开启它们吗？",
+  "Stables": "兽栏",
+  "Start countdown burst": "开局倒计时绽放效果"
 }
