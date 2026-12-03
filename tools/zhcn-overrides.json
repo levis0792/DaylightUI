@@ -297,5 +297,13 @@
   "NeedRoll": "NeedRoll",
   "PrettyTooltip": "PrettyTooltip",
   "A quest item no quest in your log asks for, or the starter of a quest you've done, fades with a small check. Search done to find them.": "任务日志中没有任何任务需要的任务物品，或你已完成任务的起始物品，会淡出并显示一个小对勾。搜索“完成”即可找到它们。",
-  "%s: an accent needs a key, a label and 1 to 5 colors, each { r, g, b }.": "%s：强调色需要 key、label 和 1 到 5 种颜色，每种为 { r, g, b }。"
+  "%s: an accent needs a key, a label and 1 to 5 colors, each { r, g, b }.": "%s：强调色需要 key、label 和 1 到 5 种颜色，每种为 { r, g, b }。",
+  "Rank": "会阶",
+  "Mobile": "手机",
+  "Neutral lines": "中性线条",
+  "Message of the day: %s": "今日信息：%s",
+  "Remove sticky": "取消置顶",
+  "+1 level": "+1 级",
+  "Preview Last light": "预览最后之光",
+  "How far the frames' angled ends lean, as a share of each bar's height, on every unit frame and bar that follows it (each can have its own angle on its page). 21% is the usual look, 100% is 45 degrees.": "每个跟随此设置的框体和计量条的斜角端倾斜幅度，以各自高度的比例表示（每个都可在其页面设置独立斜角）。21% 为常规外观，100% 为 45 度。"
 }
