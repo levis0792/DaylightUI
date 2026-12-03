@@ -1387,6 +1387,88 @@ function orderRemainingForContext(keys, cat) {
   return ordered;
 }
 
+
+async function consistencyPass(keys, result, opts = {}) {
+  if (!Array.isArray(keys) || keys.length < 2) return 0;
+  if (process.env.ZHCN_CONSISTENCY === "false" || process.env.ZHCN_REVIEW === "false") return 0;
+  const fetchImpl = opts.fetchImpl || globalThis.fetch;
+  const reviewKey = envTrim("REVIEW_API_KEY");
+  const model = opts.model || reviewModel();
+  if (isModelExhausted(model)) return 0;
+  const useReviewEndpoint = !!reviewKey && opts.route !== "primary";
+  const key = useReviewEndpoint ? reviewKey : (envTrim("API_KEY") || envTrim("OPENAI_API_KEY"));
+  if (!key) return 0;
+  const base = (useReviewEndpoint
+    ? (envTrim("REVIEW_BASE_URL") || envTrim("OPENAI_BASE_URL") || "https://ai.levis0792.cn:18787/v1")
+    : (envTrim("OPENAI_BASE_URL") || "https://ai.levis0792.cn:18787/v1")).replace(/\/$/, "");
+  const chunkMax = integerEnv("ZHCN_CONSISTENCY_MAX", 150, 2);
+  const glossary = readGlossary();
+  const system = [
+    "You are the final Simplified Chinese (zhCN) consistency editor for DaylightUI (World of Warcraft addon).",
+    "You are given ALL newly translated entries from this update as a JSON object mapping original_english -> current_zhCN.",
+    "Inspect the entire set together and fix ONLY entries that have real defects:",
+    "1. Cross-entry terminology drift: if the same English feature/UI concept was translated inconsistently across entries (e.g. 占领标签 vs 占领标记 vs 胶囊标记, 概览 vs 统计 vs 摘要, 开局倒计时 vs 开始倒计时), unify ALL of them to the single best Chinese term, and ensure long descriptions quote the exact short option label.",
+    "2. Symmetric/paired options: keep paired controls aligned (e.g. 设为置顶 / 取消置顶, +1 级 / +%d 级, 今日信息 / 今日信息：%s).",
+    "3. Official mainland China WoW terminology for battleground locations, buffs, spells, and UI terms (e.g. Stables=兽栏, Well Fed=进食充分, Rank=会阶, Message of the day=今日信息).",
+    "4. Multi-placeholder semantic order (never swap %d/%s roles, e.g. 'Missing on %d of %d' -> '有 %d 名缺少（共 %d 名）'), typos, and stray spaces inside Chinese phrases (e.g. '预览 最后之光' -> '预览最后之光').",
+    "Return ONLY a valid JSON object containing the subset of keys that need changes: { \"original_english\": \"improved_zhCN\" }.",
+    "If everything is already consistent and accurate, return {}.",
+    "Never invent keys not in the input. Preserve all printf placeholders (%s, %d, etc.) in exact count and order, WoW escape codes, and leading/trailing spaces.",
+    "Required glossary: " + JSON.stringify(glossary),
+  ].join("\n");
+
+  let applied = 0;
+  for (let i = 0; i < keys.length; i += chunkMax) {
+    if (opts.budgetMs > 0 && opts.startedAt && Date.now() - opts.startedAt >= opts.budgetMs) {
+      console.log("Consistency pass skipped due to soft time budget.");
+      break;
+    }
+    const slice = keys.slice(i, i + chunkMax);
+    const translations = {};
+    for (const k of slice) {
+      if (typeof result[k] === "string") translations[k] = result[k];
+    }
+    if (Object.keys(translations).length < 2) continue;
+    const payload = {
+      model,
+      temperature: requestTemperature(),
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: JSON.stringify({ translations }, null, 2) },
+      ],
+    };
+    if (process.env.AI_JSON_MODE === "true") {
+      payload.response_format = { type: "json_object" };
+    }
+    try {
+      const res = await fetchImpl(base + "/chat/completions", {
+        signal: AbortSignal.timeout(Number(process.env.AI_TIMEOUT_MS || 120000)),
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+        body: JSON.stringify(payload),
+      });
+      const text = await res.text();
+      if (!res.ok) {
+        console.log(`::warning::Consistency pass request failed (${res.status}); keeping reviewed translations.`);
+        continue;
+      }
+      const parsed = parseModelJson(text);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) continue;
+      for (const [k, v] of Object.entries(parsed)) {
+        if (!Object.prototype.hasOwnProperty.call(translations, k)) continue;
+        if (typeof v !== "string" || !v.trim() || v === result[k]) continue;
+        if (!validTranslation(k, v)) continue;
+        if (englishLeftover(k, v)) continue;
+        result[k] = v;
+        applied++;
+      }
+    } catch (e) {
+      console.log("::warning::Consistency pass skipped after error: " + (e && (e.message || e)));
+    }
+  }
+  return applied;
+}
+
 async function translate(opts = {}) {
   const fetchImpl = opts.fetchImpl || globalThis.fetch;
   const reviewKeyEnabled = !!envTrim("REVIEW_API_KEY");
@@ -1645,6 +1727,8 @@ async function translate(opts = {}) {
     await Promise.all(reviewWorkers);
   }
   console.log("High-risk strings reviewed: " + risky.length + (reviewFailures.length ? " (" + reviewFailures.length + " failed)" : ""));
+  const consistencyEdits = await consistencyPass(remaining, result, { fetchImpl, budgetMs, startedAt });
+  console.log("Consistency pass adjustments: " + consistencyEdits);
 
   enforceReviewedOverrides(result, new Set(cat.keys()));
   const terminology = terminologyViolations(new Map([...entries, ...Object.entries(result)]));
@@ -1870,4 +1954,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { appendAdditionsToLocale, isHardTranslationError, isSoftAllowed, markSoftAllowed, clearSoftAllowed, exhaustedModels, isModelExhausted, markModelExhausted, clearExhaustedModels, readGlossary, readReviewedOverrides, enforceReviewedOverrides, retryable, shouldSwitchModelImmediately, requestOnce, requestBatch, integerEnv, englishLeftover, terminologyViolations, dedupe, highRisk, nearbyContext, relatedMemory, requestModel, reviewModel, reviewModels, batchSize, concurrency, timeBudgetMs, translate, translateConsensus, rebuildAll, baseline, sync, prune, validTranslation, readCheckpoint, writeCheckpoint, clearCheckpoint, applyData, parseModelJson, edgeSpacesMatch, sameEdgeFormat, buildSystemPrompt, buildReviewReferenceContext, orderRemainingForContext, specifiers };
+module.exports = { appendAdditionsToLocale, isHardTranslationError, isSoftAllowed, markSoftAllowed, clearSoftAllowed, exhaustedModels, isModelExhausted, markModelExhausted, clearExhaustedModels, readGlossary, readReviewedOverrides, enforceReviewedOverrides, retryable, shouldSwitchModelImmediately, requestOnce, requestBatch, integerEnv, englishLeftover, terminologyViolations, dedupe, highRisk, nearbyContext, relatedMemory, requestModel, reviewModel, reviewModels, batchSize, concurrency, timeBudgetMs, consistencyPass, translate, translateConsensus, rebuildAll, baseline, sync, prune, validTranslation, readCheckpoint, writeCheckpoint, clearCheckpoint, applyData, parseModelJson, edgeSpacesMatch, sameEdgeFormat, buildSystemPrompt, buildReviewReferenceContext, orderRemainingForContext, specifiers };

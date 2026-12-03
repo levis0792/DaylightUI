@@ -1025,6 +1025,45 @@ async function main() {
     }
   }
 
+  // Verify global consistencyPass applies valid delta edits and rejects invalid/unknown keys
+  {
+    const prevKey = process.env.API_KEY;
+    const prevReviewModel = process.env.ZHCN_REVIEW_MODEL;
+    process.env.API_KEY = "test-key";
+    process.env.ZHCN_REVIEW_MODEL = "consistency-model";
+    try {
+      const tool = require(toolPath);
+      const resMap = {
+        "Capture chip height": "占领标签高度",
+        "Capture chip width": "占领标记宽度",
+        "Missing on %d of %d": "%d 名中有 %d 名缺少",
+      };
+      let usedModel = null;
+      const fakeFetch = async (_url, init) => {
+        const body = JSON.parse(init.body);
+        usedModel = body.model;
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify(completion(JSON.stringify({
+            "Capture chip height": "占领标记高度",
+            "Missing on %d of %d": "缺少 %s 个", // invalid placeholder -> must be rejected
+            "Unknown extra key": "不该写入",        // unknown key -> must be ignored
+          }))),
+        };
+      };
+      const edits = await tool.consistencyPass(Object.keys(resMap), resMap, { fetchImpl: fakeFetch });
+      assert.equal(usedModel, "consistency-model", "consistencyPass must use review model");
+      assert.equal(edits, 1, "only the 1 valid delta edit should be applied");
+      assert.equal(resMap["Capture chip height"], "占领标记高度", "valid consistency fix must be applied");
+      assert.equal(resMap["Missing on %d of %d"], "%d 名中有 %d 名缺少", "invalid placeholder edit must be rejected");
+      assert.equal("Unknown extra key" in resMap, false, "unknown key from model must be ignored");
+    } finally {
+      if (prevKey === undefined) delete process.env.API_KEY; else process.env.API_KEY = prevKey;
+      if (prevReviewModel === undefined) delete process.env.ZHCN_REVIEW_MODEL; else process.env.ZHCN_REVIEW_MODEL = prevReviewModel;
+    }
+  }
+
   console.log("zhCN tool tests: glossary path, request body, retry and failure handling passed");
 }
 
