@@ -319,5 +319,15 @@
   "A start countdown in Daylight UI's look in every battleground. In Alterac Valley and Arathi Basin, each side's towers and graveyards (or bases held) under the score, and a chip for each base being taken that drains until it falls. In Arathi Basin it also tells you which side wins first and when. Shift-click a chip to tell your team in chat.": "在每个战场中显示 Daylight UI 风格的开局倒计时。在奥特兰克山谷和阿拉希盆地中，比分下方会显示每方的塔楼与墓地（或已占据的基地），以及每个正在被夺取的基地的占领标记，其进度会持续减少直到基地陷落。在阿拉希盆地中，还会告诉你是哪一方先达到胜利分数以及何时达到。Shift+点击占领标记可在聊天中告知你的队伍。",
   "Daylight UI can now show battleground timers: a start countdown in its own look, and in Alterac Valley and Arathi Basin what each side holds and how long until each base being taken falls. Turn them on?": "Daylight UI 现在可以显示战场计时：自有风格的开局倒计时，以及在奥特兰克山谷和阿拉希盆地中每方占据的情况，以及每个正在被夺取的基地还需多久陷落。要开启它们吗？",
   "Stables": "兽栏",
-  "Start countdown burst": "开局倒计时绽放效果"
+  "Start countdown burst": "开局倒计时绽放效果",
+  "Resting position": "休息标记位置",
+  "Resting left / right": "休息标记左右位置",
+  "Resting up / down": "休息标记上下位置",
+  "When done or clicked": "掷骰结束或点击时",
+  "When a roll shows who picked what and everyone's rolls. A roll stays small until you've picked. When done or clicked: its list opens once everyone has rolled, or when you click the card. Always: after your pick with one roll up, and with several, on the one under your mouse or the one just won.": "设置掷骰何时展示各人的选择和点数。做出选择前掷骰保持紧凑。掷骰结束或点击时：待所有人掷完骰后展开列表，或在你点击卡片时展开。总是：在你选择后，仅有一个掷骰时显示列表；有多个时，在鼠标悬停或刚结束的掷骰上显示。",
+  "In dungeons, raids, battlegrounds and arenas, every part of this card set to fade stays shown, as if its fade were Never. It fades again once you're back outside. The switch under Everywhere sets every card at once.": "在地下城、团队副本、战场和竞技场中，此卡片中所有设为淡出的部件都会保持显示，如同其淡出设为“从不”。回到外面后会再次淡出。“所有地方”下方的开关会一次性设置所有卡片。",
+  "No message of the day.": "没有今日信息。",
+  "Your frames above the controller bars, items compared without Shift.": "你的框体位于手柄动作条上方，物品比较无需按Shift。",
+  "For the game's controller mode: your frames above its controller bars, what you wear beside an item without Shift.": "适合游戏手柄模式：你的框体位于手柄动作条上方，物品旁直接显示与你装备的物品比较，无需按Shift。",
+  "DPS/Tank for the game's controller mode: frames you haven't moved start above the game's controller bars, and items show what you wear beside them without Shift, which a controller doesn't have (Tooltip and Chat, Compare with what you wear). The setup guide in controller mode makes it this character's profile with the controller and without (the controller parts rest with mouse and keyboard). A copy of it (New profile) keeps all of this. If the profile you're on has moved action bars, it offers to bring them along.": "适合游戏手柄模式的DPS/坦克：你未移动过的框体初始位于游戏手柄动作条上方，物品会直接在旁边显示与你装备的物品比较，无需按Shift（手柄没有Shift键）（鼠标提示与聊天，与你装备的物品比较）。手柄模式下的设置向导会将其设为该角色带手柄和不带手柄时的配置文件（手柄相关部分在鼠标键盘下不生效）。其副本（新配置）会保留所有这些设置。如果当前配置移动过动作条，会询问是否一并带上。"
 }
