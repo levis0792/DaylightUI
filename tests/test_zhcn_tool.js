@@ -1064,6 +1064,46 @@ async function main() {
     }
   }
 
+  // Verify appendAdditionsToLocale ignores stray leading spaces on earlier lines
+  // and applyData normalizes leading whitespace on replacement.
+  {
+    const os = require("node:os");
+    const { appendAdditionsToLocale } = require(toolPath);
+    const sample = [
+      'DUI.AddLanguage("zhCN", function(L)',
+      'L["First"] = "一"',
+      ' L["Stray"] = "旧"',
+      'L["Last"] = "三"',
+      'end)',
+      '',
+    ].join("\n");
+    const appended = appendAdditionsToLocale(sample, [["Added", "四"]]);
+    assert.match(appended, /^L\["Added"\] = "四"$/m, "appended line must not inherit stray space from an earlier line");
+
+    const applyRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zhcn-apply-ws-"));
+    const applyKeys = path.join(applyRoot, "keys.txt");
+    fs.mkdirSync(path.join(applyRoot, "Locales"), { recursive: true });
+    fs.writeFileSync(applyKeys, ["First", "Stray", "Last"].map((k) => JSON.stringify(k)).join("\n") + "\n", "utf8");
+    fs.writeFileSync(path.join(applyRoot, "Locales", "zhCN.lua"), sample, "utf8");
+    const prevRoot = process.env.ZHCN_ROOT;
+    const prevKeys = process.env.ZHCN_KEYS_FILE;
+    process.env.ZHCN_ROOT = applyRoot;
+    process.env.ZHCN_KEYS_FILE = applyKeys;
+    delete require.cache[require.resolve(toolPath)];
+    try {
+      const applyTool = require(toolPath);
+      applyTool.applyData({ Stray: "新" }, "normalize-ws", { replace: true });
+      const updated = fs.readFileSync(path.join(applyRoot, "Locales", "zhCN.lua"), "utf8");
+      assert.match(updated, /^L\["Stray"\] = "新"$/m, "applyData must match and normalize stray leading whitespace");
+      assert.doesNotMatch(updated, /^ L\["Stray"\]/m, "stray leading whitespace must be removed");
+    } finally {
+      if (prevRoot === undefined) delete process.env.ZHCN_ROOT; else process.env.ZHCN_ROOT = prevRoot;
+      if (prevKeys === undefined) delete process.env.ZHCN_KEYS_FILE; else process.env.ZHCN_KEYS_FILE = prevKeys;
+      fs.rmSync(applyRoot, { recursive: true, force: true });
+      delete require.cache[require.resolve(toolPath)];
+    }
+  }
+
   console.log("zhCN tool tests: glossary path, request body, retry and failure handling passed");
 }
 
