@@ -627,10 +627,10 @@ function appendAdditionsToLocale(src, additions, marker = "-- More translated li
   const fileEol = isCrlf ? "\r\n" : "\n";
   const lines = src.split(/\r?\n/);
 
-  // 1. Detect existing indentation from L[...] lines
+  // 1. Detect existing indentation from the last L[...] line
   let indent = "";
   for (let i = lines.length - 1; i >= 0; i--) {
-    const m = lines[i].match(/^(\s+)L\[/);
+    const m = lines[i].match(/^(\s*)L\[/);
     if (m) {
       indent = m[1];
       break;
@@ -713,7 +713,7 @@ function applyData(data, label, opts = {}) {
   for (const [k, v] of toApply) {
     if (!entries.has(k)) continue;
     const quoted = escapeRegExp(luaQuote(k));
-    const lineRe = new RegExp("^L\\[" + quoted + "\\]\\s*=\\s*\"(?:\\\\.|[^\"\\\\])*\"\\s*$", "m");
+    const lineRe = new RegExp("^\\s*L\\[" + quoted + "\\]\\s*=\\s*\"(?:\\\\.|[^\"\\\\])*\"\\s*$", "m");
     // Use a replacement callback so '$' sequences in translations are never
     // interpreted as RegExp replacement tokens ($&, $$, $1, etc.).
     out = out.replace(lineRe, () => `L[${luaQuote(k)}] = ${luaQuote(v)}`);

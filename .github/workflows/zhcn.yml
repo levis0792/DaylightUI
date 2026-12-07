@@ -94,6 +94,8 @@ jobs:
 
       - name: Check whether the author's sources changed
         id: changed
+        env:
+          GH_TOKEN: ${{ secrets.GH_PR_TOKEN || github.token }}
         shell: bash
         run: |
           # Cheap check for every trigger: read the author's main and the commit
@@ -115,7 +117,24 @@ jobs:
           if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
             force=true
           fi
-          if [ "$force" != "true" ] && [ -n "$last" ] && [ "$last" = "$upstream_sha" ]; then
+          owner="${GITHUB_REPOSITORY_OWNER}"
+          conflict_pr=""
+          conflict_ref=""
+          open_prs=$(gh api "repos/${UPSTREAM_REPO}/pulls?state=open&per_page=100" \
+            --jq ".[] | select((.head.user.login == \"${owner}\" or .user.login == \"${owner}\") and .head.ref != \"${ZHCN_BRANCH}\") | \"\(.number) \(.head.ref)\"" 2>/dev/null || true)
+          while read -r pr_num pr_ref; do
+            [ -n "$pr_num" ] || continue
+            if gh api "repos/${UPSTREAM_REPO}/pulls/${pr_num}/files?per_page=100" --jq '.[].filename' 2>/dev/null | grep -qx 'Locales/zhCN.lua'; then
+              conflict_pr="$pr_num"
+              conflict_ref="$pr_ref"
+              break
+            fi
+          done <<< "$open_prs"
+          if [ -n "$conflict_pr" ]; then
+            echo "::notice::Skipping automated zhCN update while upstream PR #${conflict_pr} (${conflict_ref}) modifies Locales/zhCN.lua. Automation will resume automatically after PR #${conflict_pr} is merged or closed."
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+            echo "blocked_by_pr=${conflict_pr}" >> "$GITHUB_OUTPUT"
+          elif [ "$force" != "true" ] && [ -n "$last" ] && [ "$last" = "$upstream_sha" ]; then
             echo "Upstream is still ${upstream_sha}; nothing to translate."
             echo "needed=false" >> "$GITHUB_OUTPUT"
           else
@@ -124,13 +143,13 @@ jobs:
           echo "sha=$upstream_sha" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node
-        if: steps.changed.outputs.needed == 'true'
+        if: steps.changed.outputs.needed == 'true' || github.event_name == 'push'
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
       - name: Run zhCN tool regression tests
-        if: steps.changed.outputs.needed == 'true'
+        if: steps.changed.outputs.needed == 'true' || github.event_name == 'push'
         shell: bash
         run: |
           set -euo pipefail
@@ -394,7 +413,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Write the final status summary
-        if: always() && steps.changed.outputs.needed == 'true'
+        if: always() && (steps.changed.outputs.needed == 'true' || steps.changed.outputs.blocked_by_pr != '')
         shell: bash
         env:
           OUTCOME_CHANGED: ${{ steps.changed.outcome }}
@@ -404,11 +423,15 @@ jobs:
           OUTCOME_CHANGES: ${{ steps.changes.outcome }}
           OUTCOME_PULL: ${{ steps.pull.outcome }}
           DEFERRED: ${{ steps.translate.outputs.deferred || 'false' }}
+          BLOCKED_BY_PR: ${{ steps.changed.outputs.blocked_by_pr || '' }}
         run: |
           {
             echo "## zhCN automation status"
             echo
             echo "- Changed check: ${OUTCOME_CHANGED:-not-run}"
+            if [ -n "${BLOCKED_BY_PR}" ]; then
+              echo "- Blocked by open upstream PR: #${BLOCKED_BY_PR}"
+            fi
             echo "- Coverage scan: ${OUTCOME_SCAN:-not-run}"
             echo "- Endpoint check: ${OUTCOME_ENDPOINT:-not-run}"
             echo "- Translation: ${OUTCOME_TRANSLATE:-not-run}"
