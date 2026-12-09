@@ -10,10 +10,7 @@
   "Target of Target": "目标的目标",
   "crit": "爆击",
   "critical strike": "爆击",
-  "minimap": [
-    "小地图",
-    "微缩地图"
-  ],
+  "minimap": "小地图",
   "tooltip": [
     "鼠标提示",
     "提示"
@@ -164,11 +161,7 @@
   "welcome on landing": "抵达欢迎",
   "landing welcome": "抵达欢迎",
   "route line": "航线",
-  "swing timer": [
-    "攻击计时条",
-    "平砍计时条",
-    "挥砍计时条"
-  ],
+  "swing timer": "攻击计时条",
   "main hand bar": "主手计时条",
   "off hand bar": "副手计时条",
   "ranged bar": [
