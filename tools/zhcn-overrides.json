@@ -357,5 +357,22 @@
   "Padding": "内边距",
   "The empty part of every plate's health and power bar: a dimmed copy of the bar's own color, or one you pick.": "每个姓名板生命条和资源条的空缺部分：使用计量条自身颜色的较暗色调，或你选择的颜色。",
   "The ghost drains down to the bar's new value, or fades out where it is. With motion effects off it goes at once.": "残影会逐渐回落至计量条的新数值，或在原处渐隐。关闭动画效果时，残影会立即消失。",
-  "When a bar drops, the part just lost stays behind the fill for a moment in a lighter copy of the bar's color, then goes. A heal shows none.": "计量条下降时，刚减少的部分会以计量条颜色的较浅色调在填充后方停留片刻，然后消失。治疗不会显示该效果。"
+  "When a bar drops, the part just lost stays behind the fill for a moment in a lighter copy of the bar's color, then goes. A heal shows none.": "计量条下降时，刚减少的部分会以计量条颜色的较浅色调在填充后方停留片刻，然后消失。治疗不会显示该效果。",
+  "Asked": "已申请",
+  "Filters %d": "筛选器 %d",
+  "Glow tip": "亮边",
+  "Groups that": "筛选队伍：",
+  "Groups that already have one.": "已有该职责的队伍。",
+  "Incoming heal look": "预估治疗外观",
+  "Just need reels": "只刷牌子",
+  "Lava skip": "跳岩浆",
+  "Only with %s": "仅包含 %s",
+  "Only with...": "仅包含...",
+  "Pick a set": "选择方案",
+  "Report chat": "举报聊天",
+  "Sets": "方案",
+  "Show DEAD": "显示 DEAD",
+  "Spanish (EU)": "西班牙语（欧洲）",
+  "have": "已有",
+  "need": "缺少"
 }
