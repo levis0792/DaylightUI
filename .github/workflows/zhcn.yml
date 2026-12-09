@@ -71,13 +71,13 @@ jobs:
       ZHCN_REVIEW_MODEL: ${{ vars.ZHCN_REVIEW_MODEL || 'deepseek-v4.1-flash' }}
       ZHCN_REVIEW_FALLBACK_MODEL: ${{ vars.ZHCN_REVIEW_FALLBACK_MODEL || 'deepseek-v4.1-flash' }}
       ZHCN_REVIEW_LAST_MODEL: ${{ vars.ZHCN_REVIEW_LAST_MODEL || 'deepseek-v4.1-flash' }}
-      ZHCN_BATCH_SIZE: ${{ vars.ZHCN_BATCH_SIZE || '12' }}
+      ZHCN_BATCH_SIZE: ${{ vars.ZHCN_BATCH_SIZE || '30' }}
       ZHCN_CONCURRENCY: ${{ vars.ZHCN_CONCURRENCY || '3' }}
       ZHCN_TIME_BUDGET_MS: ${{ vars.ZHCN_TIME_BUDGET_MS || '1800000' }}
-      ZHCN_CONTEXT_LINES: ${{ vars.ZHCN_CONTEXT_LINES || '6' }}
+      ZHCN_CONTEXT_LINES: ${{ vars.ZHCN_CONTEXT_LINES || '20' }}
       ZHCN_REVIEW: 'true'
-      ZHCN_REVIEW_BATCH_SIZE: '6'
-      ZHCN_REVIEW_ALL_MAX: ${{ vars.ZHCN_REVIEW_ALL_MAX || '120' }}
+      ZHCN_REVIEW_BATCH_SIZE: '25'
+      ZHCN_REVIEW_ALL_MAX: ${{ vars.ZHCN_REVIEW_ALL_MAX || '300' }}
       ZHCN_CONSENSUS_MODELS: deepseek-v4.1-flash
       ZHCN_JUDGE_MODEL: deepseek-v4.1-flash
       ZHCN_CONSENSUS_BATCH_SIZE: ${{ vars.ZHCN_CONSENSUS_BATCH_SIZE || '10' }}
