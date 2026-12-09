@@ -91,7 +91,7 @@
   "Names and numbers on the damage, healing and threat meters. General uses the font on General > Appearance.": "伤害、治疗和仇恨统计上的名字和数字。“常规”使用常规 > 外观中的字体。",
   "Show the threat meter": "显示仇恨统计",
   "Size of the names and percents on the threat meter.": "仇恨统计上名字和百分比的大小。",
-  "The boxes behind the experience bar, minimap and damage meter, and the meters' and threat meter's own windows. At 0 opacity the boxes disappear; the minimap and bars still show.": "经验条、微缩地图和伤害统计后面的背景框，以及统计和仇恨统计自己的窗口。不透明度为0时背景框消失；微缩地图和计量条仍会显示。",
+  "The boxes behind the experience bar, minimap and damage meter, and the meters' and threat meter's own windows. At 0 opacity the boxes disappear; the minimap and bars still show.": "经验条、小地图和伤害统计后面的背景框，以及统计和仇恨统计自己的窗口。不透明度为0时背景框消失；小地图和计量条仍会显示。",
   "The color of the names on the threat meter.": "仇恨统计上名字的颜色。",
   "The color of the pull line across the threat bars.": "仇恨计量条上仇恨线的颜色。",
   "The empty part of the damage, healing and threat meters' bars, behind the fill. General uses the bar background on General > Appearance.": "伤害、治疗和仇恨统计计量条填充后面的空白部分。选择“常规”时使用常规 > 外观中的计量条背景。",
@@ -117,7 +117,7 @@
   "Threat: attacking you": "仇恨：正在攻击你",
   "Threat: not attacking you": "仇恨：未攻击你",
   "Used when Nameplates > Threat > Threat color style is Two-color gradient.": "当“姓名板 > 仇恨 > 仇恨颜色样式”设为双色渐变时使用。",
-  "Which side of the minimap the damage meter slides out of, with the threat meter beside it. Automatic picks the side toward the middle of the screen, so it follows when you move the panel.": "伤害统计从微缩地图哪一侧滑出，仇恨统计会显示在其旁边。“自动”会选择朝向屏幕中央的一侧，因此移动面板后也会跟随。",
+  "Which side of the minimap the damage meter slides out of, with the threat meter beside it. Automatic picks the side toward the middle of the screen, so it follows when you move the panel.": "伤害统计从小地图哪一侧滑出，仇恨统计会显示在其旁边。“自动”会选择朝向屏幕中央的一侧，因此移动面板后也会跟随。",
   "Boss health bars in the color below, so they stand out in a crowd. Threat colors still show over it.": "首领的生命条使用下方颜色，使其在人群中更醒目。仇恨颜色仍会覆盖显示。",
   "By threat (orange, then red)": "按仇恨值（先橙色，后红色）",
   "Custom threat % color": "自定义仇恨值 % 颜色",
@@ -374,5 +374,13 @@
   "Show DEAD": "显示 DEAD",
   "Spanish (EU)": "西班牙语（欧洲）",
   "have": "已有",
-  "need": "缺少"
+  "need": "缺少",
+  "Dishonorable kills": "非荣誉击杀",
+  "Dialog": "对话框",
+  "Dialogue": "对话框",
+  "Minimap": "小地图",
+  "Leader crown": "队长皇冠",
+  "Filter": "筛选器",
+  "Personal incoming heals": "个人预估治疗",
+  "How a heal on its way is drawn past the health. Flat is a solid block. Glow tip fades in and ends in a bright line, and a heal bigger than the health missing turns the line gold. Flow is a dim stretch with arrows drifting toward where the health will land.": "即将到来的治疗在生命值之外的绘制方式。“平面”是一块实心色块。“亮边”会淡入并以一条亮线收尾，当治疗量大于缺失的生命值时，这条线会变成金色。“流动”是一段暗淡的区域，箭头朝生命值将到达的位置飘移。"
 }
