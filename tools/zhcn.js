@@ -335,9 +335,13 @@ function technicalLiteralsFromSource(key, value) {
     }
   }
 
-  // 2b. Controller buttons (LB, LT, RB, RT) and their combinations (LB+LT).
-  //     They stay as written inside an otherwise Chinese sentence.
+  // 2b. Controller buttons (LB+LT, RT), the resting Zzz, and other bare ASCII
+  //     marks the source uses. They stay as written inside a Chinese sentence.
   for (const m of source.match(/(?<![A-Za-z0-9])(?:LB|LT|RB|RT)(?:\+(?:LB|LT|RB|RT))*(?![A-Za-z0-9])/g) || []) {
+    if (translated.includes(m)) found.add(m);
+  }
+  // The resting mark the source writes as Zzz (any case tail) is a symbol, not prose.
+  for (const m of source.match(/(?<![A-Za-z])Zz+(?![A-Za-z])/gi) || []) {
     if (translated.includes(m)) found.add(m);
   }
 
