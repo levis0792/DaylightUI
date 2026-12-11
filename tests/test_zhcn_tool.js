@@ -1104,6 +1104,20 @@ async function main() {
     }
   }
 
+  // Controller button names (LB/LT/RB/RT) stay as written inside Chinese prose and
+  // must not be reported as English leftovers; a real English value still is.
+  {
+    const tool = require(toolPath);
+    const controller = 'The LB+LT and RB+RT under the round class buttons beside the bottom bar: paladin, druid and warrior spells, hunter and warlock pets. When off, they\'re hidden for a cleaner look; the buttons work the same.';
+    const controllerZh = '底部动作条旁圆形职业按钮下方的 LB+LT 和 RB+RT：圣骑士、德鲁伊和战士的法术，猎人和术士的宠物。关闭后将隐藏这些提示，外观更简洁；按钮功能不变。';
+    assert.equal(tool.englishLeftover(controller, controllerZh), false, 'controller keys inside Chinese prose are not English leftovers');
+    const triggers = 'The LT, RT and LT+RT under the left, right and bottom controller bars, which show the triggers that bring each bar up. When off, they\'re hidden for a cleaner look; the triggers work the same.';
+    const triggersZh = '左侧、右侧和底部手柄动作条下方的 LT、RT 和 LT+RT，用于显示唤出各动作条的扳机键。关闭后将隐藏这些提示，外观更简洁；扳机键功能不变。';
+    assert.equal(tool.englishLeftover(triggers, triggersZh), false, 'LT/RT keys inside Chinese prose are not English leftovers');
+    assert.equal(tool.englishLeftover('Portrait Icons', 'Portrait Icons'), true, 'an untranslated label is still flagged');
+    assert.equal(tool.englishLeftover('Show proc alerts', '显示触发警报'), false, 'a real translation passes');
+  }
+
   console.log("zhCN tool tests: glossary path, request body, retry and failure handling passed");
 }
 

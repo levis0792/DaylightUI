@@ -335,6 +335,12 @@ function technicalLiteralsFromSource(key, value) {
     }
   }
 
+  // 2b. Controller buttons (LB, LT, RB, RT) and their combinations (LB+LT).
+  //     They stay as written inside an otherwise Chinese sentence.
+  for (const m of source.match(/(?<![A-Za-z0-9])(?:LB|LT|RB|RT)(?:\+(?:LB|LT|RB|RT))*(?![A-Za-z0-9])/g) || []) {
+    if (translated.includes(m)) found.add(m);
+  }
+
   // 3. Brace-enclosed code/table literals originating from English source (e.g. { r, g, b })
   const braceMatches = source.match(/\{[ \t]*[A-Za-z_][A-Za-z0-9_]*(?:[ \t]*,[ \t]*[A-Za-z_][A-Za-z0-9_]*)*[ \t]*\}/g) || [];
   for (const m of braceMatches) {
@@ -373,6 +379,12 @@ function englishLeftover(key, value) {
   // A cached value exactly equal to its English source is not a translation.
   // Missing keys are handled separately. Bare permitted terms (PTR, PvP) are
   // the exception: those are intentionally unchanged labels.
+  // A value that carries Chinese prose is a translation; only the quoted
+  // technical tokens inside it (addon names, LB/LT, %s) may stay English.
+  // Guard against an English sentence that merely ends in a Chinese word: the
+  // English words must not form a run of two or more in a row.
+  if (words.length && hasHan(stripped) && words.every((w) => allowedProperTerms.some((t) => t.includes(w)))
+      && !/\b[A-Za-z]{2,}[ \t]+[A-Za-z]{2,}\b(?!.*[\u4e00-\u9fff])/.test(stripped)) return false;
   const exactKey = String(value).trim() === String(key).trim();
   if (exactKey && !/^[\w.-]+\.(?:png|tga|blp|ttf|otf)$/i.test(String(value).trim()) && !/^[A-Za-z0-9]+ PvP$/.test(String(value).trim()) && !ALLOWED_ENGLISH.has(String(value).trim())) return true;
   if (ALLOWED_ENGLISH.has(String(value).trim())) return false;
