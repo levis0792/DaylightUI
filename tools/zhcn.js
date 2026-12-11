@@ -162,8 +162,11 @@ const ALLOWED_ENGLISH = new Set([
   // Real addon names that are allowed to appear untranslated in a Chinese sentence.
   "Clique", "Bartender", "Blizzard", "ElvUI", "WeakAuras", "Details", "OmniCC", "Masque", "GatherMate2", "HandyNotes",
   "Does It Die", "Does It Die's",
-  // Keyboard labels are shown in uppercase by the game.
+  // Keyboard and controller/gamepad button labels shown as-is by the game.
   "ALT", "CTRL", "SHIFT", "shop",
+  "LB", "LT", "RB", "RT", "L1", "L2", "L3", "R1", "R2", "R3", "LS", "RS", "D-Pad", "DPad",
+  // Resting indicator icon text and Blizzard platform name.
+  "Zzz", "Battle.net",
 ]);
 
 function hasHan(s) {
@@ -187,7 +190,7 @@ const UI_ACTION_WORDS = new Set([
 // (240 x 60), channel tags ([1. G]), and the like. They count as allowed
 // words, not as untranslated English.
 const MIXED_ASCII_WORDS = new Set([
-  'q', 'ilvl', 'x', 'g', 't', 'p', 's', 'y', 'w', 'c', 'a', 'z', 'n', 'boe', 'bou',
+  'q', 'ilvl', 'x', 'g', 't', 'p', 's', 'y', 'w', 'c', 'a', 'z', 'n', 'l', 'r', 'boe', 'bou',
   'set', 'h', 'm', 'k', 'id', 'frame', 'npcs', 'npc', 'up', 'down', 'left', 'right',
   'zoom', 'in', 'out', 'shift', 'ctrl', 'alt', 'esc', 'del', 'ins', 'tab', '1c',
   '1k', '2k', '3k', '4k', '5k', '6k', '7k', '8k', '9k',
@@ -378,7 +381,8 @@ function englishLeftover(key, value) {
   ])].sort((a, b) => b.length - a.length);
   let stripped = stripCommandsAndCode(maskAllowedAddonNames(value, allowedProperTerms)).replace(/ZZKEEPZZ/g, "");
   if (!stripped) return false;
-  const words = stripped.split(/\s+/).filter((w) => /[A-Za-z]/.test(w));
+  const allTokens = stripped.split(/\s+/).filter(Boolean);
+  const words = allTokens.filter((w) => /[A-Za-z]/.test(w));
   if (!words.length) return false;
   // A cached value exactly equal to its English source is not a translation.
   // Missing keys are handled separately. Bare permitted terms (PTR, PvP) are
@@ -437,8 +441,8 @@ function englishLeftover(key, value) {
     if (ascii.length && words.some((w) => hasHan(w)) && ascii.every((w) => ALLOWED_ENGLISH.has(w) || MIXED_ASCII_WORDS.has(w.toLowerCase()) || isAllowedTechnical(w))) return false;
     let run = 0;
     let longest = 0;
-    for (const w of words) {
-      run = !hasHan(w) && isOrdinary(w) && !isBoundary(w) ? run + 1 : 0;
+    for (const w of allTokens) {
+      run = /[A-Za-z]/.test(w) && !hasHan(w) && isOrdinary(w) && !isBoundary(w) ? run + 1 : 0;
       if (run > longest) longest = run;
     }
     if (longest >= 3 && !isKeywordPage) return true;

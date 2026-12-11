@@ -397,6 +397,27 @@ async function main() {
   assert.equal(englishLeftover("%s: tooltip lines need a kind (unit, item, spell, world or compare) and a function.", "%s：鼠标提示行需要类型（unit、item、spell、world 或 compare）和函数。"), false, "technical kind values stay English inside the enum context");
   assert.equal(englishLeftover("Unrelated label", "无关标签：unit item spell world compare"), true, "technical enum values are not globally allowed");
 
+  // Controller button labels, Zzz resting icon, and non-adjacent English tokens separated by Chinese prose.
+  const lbLtEn = "The LB+LT and RB+RT under the round class buttons beside the bottom bar: paladin, druid and warrior spells, hunter and warlock pets. When off, they're hidden for a cleaner look; the buttons work the same.";
+  const lbLtZh = "底部动作条旁圆形职业按钮下方的 LB+LT 和 RB+RT：圣骑士、德鲁伊和战士的法术，猎人和术士的宠物。关闭后将隐藏这些提示，外观更简洁；按钮功能不变。";
+  assert.equal(englishLeftover(lbLtEn, lbLtZh), false, "controller LB+LT/RB+RT hints must be allowed");
+  assert.equal(validTranslation(lbLtEn, lbLtZh), true, "controller LB+LT/RB+RT translation must be valid");
+  const ltRtEn = "The LT, RT and LT+RT under the left, right and bottom controller bars, which show the triggers that bring each bar up. When off, they're hidden for a cleaner look; the triggers work the same.";
+  const ltRtZh = "左侧、右侧和底部手柄动作条下方的 LT、RT 和 LT+RT，用于显示唤出各动作条的扳机键。关闭后将隐藏这些提示，外观更简洁；扳机键功能不变。";
+  assert.equal(englishLeftover(ltRtEn, ltRtZh), false, "controller LT/RT/LT+RT hints must be allowed");
+  assert.equal(validTranslation(ltRtEn, ltRtZh), true, "controller LT/RT/LT+RT translation must be valid");
+  const lrEn = "The green L and red R above the controller bars, which show which shoulder button targets friends and which targets enemies. When off, they're hidden for a cleaner look; the buttons work the same.";
+  const lrZh = "手柄动作条上方绿色的 L 和红色的 R，分别显示哪个肩键以友方为目标、哪个以敌方为目标。关闭后将隐藏这些提示，外观更简洁；按键功能不变。";
+  assert.equal(englishLeftover(lrEn, lrZh), false, "controller L/R shoulder button hints must be allowed");
+  assert.equal(validTranslation(lrEn, lrZh), true, "controller L/R translation must be valid");
+  const zzzEn = "Red crossed swords while you're in combat, in the resting Zzz's spot (they take its place during a fight). They move, size and layer with the Zzz.";
+  const zzzZh = "战斗中显示红色交叉双剑，代替休息状态下的 Zzz 位置（战斗中由双剑取代 Zzz）。它们的移动、大小和层级跟随 Zzz。";
+  assert.equal(englishLeftover(zzzEn, zzzZh), false, "resting Zzz indicator references must be allowed");
+  assert.equal(validTranslation(zzzEn, zzzZh), true, "resting Zzz translation must be valid");
+  assert.equal(englishLeftover("Use Alpha then Beta and Gamma", "使用 Alpha 后切换到 Beta 再启用 Gamma"), false, "non-adjacent English tokens separated by Chinese must not trigger the 3-word run rule");
+  assert.equal(englishLeftover("Kinds", "类型：gear weapon armor"), true, "truly consecutive 3-word English prose remains caught");
+  assert.equal(englishLeftover("Set to 10 20 30 px", "设置为 10 20 30 像素"), false, "numbers separated by spaces inside Chinese prose must not trigger the English rule");
+
 
   // Author-source changes: removed keys must go, changed English keys must be
   // translated, and an English value must never be reused as memory.
