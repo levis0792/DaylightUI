@@ -219,6 +219,7 @@ jobs:
           git show "origin/${ZHCN_BRANCH}:Locales/zhCN.lua" > "${RUNNER_TEMP}/zhcn-fork.lua" || git show main:Locales/zhCN.lua > "${RUNNER_TEMP}/zhcn-fork.lua"
           git switch -C "${ZHCN_BRANCH}" upstream/main
           test -f Locales/zhCN.lua
+          cp Locales/zhCN.lua "${RUNNER_TEMP}/zhcn-upstream.lua"
 
           # Export keys from the author's just-checked-out source, not the fork's.
           luajit tools/locale.lua keys > "${RUNNER_TEMP}/zhcn-keys.txt"
@@ -231,9 +232,10 @@ jobs:
           ZHCN_KEYS_FILE="${RUNNER_TEMP}/zhcn-keys.txt" ZHCN_ROOT="$GITHUB_WORKSPACE" node "${RUNNER_TEMP}/zhcn-tools/tools/zhcn.js" prune
           # Upstream can add a string that already exists; keep its last definition.
           ZHCN_KEYS_FILE="${RUNNER_TEMP}/zhcn-keys.txt" ZHCN_ROOT="$GITHUB_WORKSPACE" node "${RUNNER_TEMP}/zhcn-tools/tools/zhcn.js" dedupe
-          # Force the reviewed terms (spacing, fixed game words) over whatever the author or AI has.
+          # Force the reviewed terms (spacing, fixed game words) over AI baselines,
+          # while preserving valid manual translations already shipped by upstream.
           if [ -f "${RUNNER_TEMP}/zhcn-tools/tools/zhcn-overrides.json" ]; then
-            ZHCN_KEYS_FILE="${RUNNER_TEMP}/zhcn-keys.txt" ZHCN_ROOT="$GITHUB_WORKSPACE" node "${RUNNER_TEMP}/zhcn-tools/tools/zhcn.js" override "${RUNNER_TEMP}/zhcn-tools/tools/zhcn-overrides.json"
+            ZHCN_KEYS_FILE="${RUNNER_TEMP}/zhcn-keys.txt" ZHCN_ROOT="$GITHUB_WORKSPACE" ZHCN_UPSTREAM_LOCALE="${RUNNER_TEMP}/zhcn-upstream.lua" node "${RUNNER_TEMP}/zhcn-tools/tools/zhcn.js" override "${RUNNER_TEMP}/zhcn-tools/tools/zhcn-overrides.json"
           fi
           echo "Base: the reviewed automation baseline, limited to the author current keys. New strings are translated below."
 
@@ -303,6 +305,7 @@ jobs:
           ZHCN_CHECKPOINT: ${{ runner.temp }}/zhcn-checkpoint/checkpoint.json
           ZHCN_CHECKPOINT_SHA: ${{ steps.upstream.outputs.sha }}
           ZHCN_ROOT: ${{ github.workspace }}
+          ZHCN_UPSTREAM_LOCALE: ${{ runner.temp }}/zhcn-upstream.lua
         shell: bash
         run: |
           set -o pipefail
@@ -583,7 +586,7 @@ jobs:
           git push --force origin "HEAD:${ZHCN_STATE_BRANCH}"
 
       - name: Record the processed upstream commit
-        if: always() && steps.changed.outputs.needed == 'true' && steps.changes.outcome == 'success' && steps.changes.outputs.changed == 'true' && steps.pull.outcome == 'success'
+        if: always() && steps.changed.outputs.needed == 'true' && steps.translate.outcome != 'failure' && steps.translate.outputs.deferred != 'true' && steps.changes.outcome == 'success' && (steps.changes.outputs.changed == 'false' || steps.pull.outcome == 'success')
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

@@ -820,13 +820,45 @@ function sync(file) {
   report();
 }
 
-// Force reviewed values (for example fixed game terms) over upstream/AI ones.
-function override(file) {
+function readProtectedUpstreamEntries(upstreamFile = process.env.ZHCN_UPSTREAM_LOCALE) {
+  if (!upstreamFile) return new Map();
+  const resolved = path.resolve(root, upstreamFile);
+  if (!fs.existsSync(resolved)) return new Map();
+  const parsed = parseLocaleFile(resolved);
+  const protectedEntries = new Map();
+  for (const [key, value] of parsed instanceof Map ? parsed.entries() : Object.entries(parsed || {})) {
+    if (validTranslation(key, value)) protectedEntries.set(key, value);
+  }
+  return protectedEntries;
+}
+
+// Force reviewed values (for example fixed game terms) over AI ones, while
+// preserving valid manual translations already shipped by upstream unless forced.
+function override(file, opts = {}) {
   const data = JSON.parse(fs.readFileSync(path.resolve(root, file || ""), "utf8"));
   const { cat } = report({ missingOnly: true });
   const allowed = new Set(cat.keys());
-  const reviewed = Object.fromEntries(Object.entries(data).filter(([key]) => allowed.has(key)));
-  applyData(reviewed, "overrides " + path.basename(file), { replace: true });
+  const protectedUpstream = opts.forceUpstream === true
+    ? new Map()
+    : readProtectedUpstreamEntries(opts.upstreamFile);
+  const reviewedEntries = [];
+  let preservedUpstream = 0;
+  for (const [key, value] of Object.entries(data)) {
+    if (!allowed.has(key)) continue;
+    if (protectedUpstream.has(key)) {
+      const upVal = protectedUpstream.get(key);
+      if (upVal !== value) {
+        console.log(`::warning::Preserved upstream translation for ${JSON.stringify(key)} instead of overriding it.`);
+      }
+      preservedUpstream++;
+      continue;
+    }
+    reviewedEntries.push([key, value]);
+  }
+  if (preservedUpstream) {
+    console.log(`Upstream preservation: kept ${preservedUpstream} upstream entr${preservedUpstream === 1 ? "y" : "ies"}`);
+  }
+  applyData(Object.fromEntries(reviewedEntries), "overrides " + path.basename(file), { replace: true });
   report();
 }
 
@@ -895,15 +927,28 @@ function readReviewedOverrides() {
   return data;
 }
 
-function enforceReviewedOverrides(data, allowedKeys) {
+function enforceReviewedOverrides(data, allowedKeys, opts = {}) {
   const overrides = readReviewedOverrides();
+  const protectedUpstream = opts.preserveUpstream === false
+    ? new Map()
+    : readProtectedUpstreamEntries(opts.upstreamFile);
   let locked = 0;
+  let preservedUpstream = 0;
   for (const [key, value] of Object.entries(overrides)) {
     if (!allowedKeys.has(key)) continue;
     if (typeof value !== "string" || !value.trim()) continue;
+    if (protectedUpstream.has(key)) {
+      const upVal = protectedUpstream.get(key);
+      if (upVal !== value) {
+        console.log(`::warning::Skipped reviewed override for ${JSON.stringify(key)} to preserve upstream translation.`);
+      }
+      preservedUpstream++;
+      continue;
+    }
     data[key] = value;
     locked++;
   }
+  if (preservedUpstream) console.log(`Upstream preservation: kept ${preservedUpstream} upstream entr${preservedUpstream === 1 ? "y" : "ies"}`);
   if (locked) console.log(`Reviewed override lock: ${locked} entr${locked === 1 ? "y" : "ies"}`);
   return data;
 }
@@ -1160,7 +1205,7 @@ function buildSystemPrompt(glossary, opts = {}) {
     "Domain disambiguation rules:",
     "- Auction House: Post=上架 (never 邮寄), Buyout=一口价 (never 直购价), Deposit=保管费, Undercut=压价, Undercut by (setting)=压价幅度, Deal price=优惠价阈值 (never 成交价), Usual price=常规价格 (never mix 通常/常见/平时).",
     "- Loot Rolls: Need=需求, Greed=贪婪, Pass=放弃 (never 通过), Pick ticks=选择标记 (never 跳数), With one roll=单个掷骰时.",
-    "- UI & Bars: Fight pill=战斗胶囊 (never 药丸), portrait ring=头像环 (never 光环), Flight timer=飞行计时器, Welcome on landing=抵达欢迎, Swing timer=攻击计时条, Power bar=资源条, bar=计量条/计时条 (never 动作条 unless English says action bar), handle=控制柄.",
+    "- UI & Bars: Fight pill=战斗胶囊 (never 药丸), portrait ring=头像环 (never 光环), Flight timer=飞行计时器, Welcome on landing=抵达欢迎, Swing timer=攻击计时条, Power bar=资源条, bar=计量条/计时条 (never 动作条 unless English says action bar), handle=控制柄; Ring color=环颜色; a ring of light / ripple=光圈 (never 光环, which means Aura in WoW).",
     "- Totems: Air totem=空气图腾, Earth totem=大地图腾, Fire totem=火焰图腾, Water totem=水之图腾.",
     "- Controller / Gamepad: Trigger / Trigger hints = 扳机键 / 扳机键提示 (NEVER 触发提示); Targeting markers (controller L/R friend/enemy indicators) = 选目标标记 (distinct from raid Target markers = 目标标记); shoulder button = 肩键.",
     "- WoW Classic / Forever windows & notices: stable = 兽栏 (NEVER 马厩); Layering = 位面 (NEVER 分层); Battle.net = 战网; Group finder = 队伍查找器 (NEVER 组队查找器); Scrapper = 拆解机; 'Game's ...' restyle switches = 游戏自带的... (keep uniform across sibling switches).",
@@ -1942,7 +1987,7 @@ async function rebuildAll(opts = {}) {
     }
   }
   console.log(`Rebuild finished with ${Object.keys(final).length} entries.`);
-  enforceReviewedOverrides(final, allowed);
+  enforceReviewedOverrides(final, allowed, { preserveUpstream: false });
   const ordered = Object.keys(final).sort().map((k) => `L[${luaQuote(k)}] = ${luaQuote(final[k])}`);
   let header = "-- Simplified Chinese (zhCN).\nlocal _, DUI = ...\nif DUI.LOCALE ~= \"zhCN\" then return end\nlocal L = DUI.L\n\n";
   let footer = "\n";
@@ -1971,7 +2016,7 @@ if (require.main === module) {
   else if (cmd === "prune") prune();
   else if (cmd === "merge") merge(process.argv[3]);
   else if (cmd === "dedupe") dedupe();
-  else if (cmd === "override") override(process.argv[3]);
+  else if (cmd === "override") override(process.argv[3], { forceUpstream: process.argv.includes("--force-upstream") });
   else if (cmd === "translate") translate().catch((e) => { console.error(e.stack || e); process.exit(1); });
   else if (cmd === "consensus") translateConsensus().catch((e) => { console.error(e.stack || e); process.exit(1); });
   else if (cmd === "rebuild") rebuildAll().catch((e) => { console.error(e.stack || e); process.exit(1); });
@@ -1981,4 +2026,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { appendAdditionsToLocale, isHardTranslationError, isSoftAllowed, markSoftAllowed, clearSoftAllowed, exhaustedModels, isModelExhausted, markModelExhausted, clearExhaustedModels, readGlossary, readReviewedOverrides, enforceReviewedOverrides, retryable, shouldSwitchModelImmediately, requestOnce, requestBatch, integerEnv, englishLeftover, terminologyViolations, dedupe, highRisk, nearbyContext, relatedMemory, requestModel, reviewModel, reviewModels, batchSize, concurrency, timeBudgetMs, consistencyPass, translate, translateConsensus, rebuildAll, baseline, sync, prune, validTranslation, readCheckpoint, writeCheckpoint, clearCheckpoint, applyData, parseModelJson, edgeSpacesMatch, sameEdgeFormat, buildSystemPrompt, buildReviewReferenceContext, orderRemainingForContext, specifiers };
+module.exports = { appendAdditionsToLocale, isHardTranslationError, isSoftAllowed, markSoftAllowed, clearSoftAllowed, exhaustedModels, isModelExhausted, markModelExhausted, clearExhaustedModels, readGlossary, readReviewedOverrides, readProtectedUpstreamEntries, enforceReviewedOverrides, override, retryable, shouldSwitchModelImmediately, requestOnce, requestBatch, integerEnv, englishLeftover, terminologyViolations, dedupe, highRisk, nearbyContext, relatedMemory, requestModel, reviewModel, reviewModels, batchSize, concurrency, timeBudgetMs, consistencyPass, translate, translateConsensus, rebuildAll, baseline, sync, prune, validTranslation, readCheckpoint, writeCheckpoint, clearCheckpoint, applyData, parseModelJson, edgeSpacesMatch, sameEdgeFormat, buildSystemPrompt, buildReviewReferenceContext, orderRemainingForContext, specifiers };
