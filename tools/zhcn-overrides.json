@@ -407,7 +407,7 @@
   "The crown tab beside your party or raid frames while you lead, and the pull timer.": "你担任队长时显示在小队或团队框体旁的皇冠标签，以及开怪倒计时。",
   "The level number on this frame. General uses this frame's name font.": "此框体上的等级数字。“常规”使用此框体的名称字体。",
   "The level number's color when Level text color is One color.": "当“等级文字颜色”设为“单色”时，等级数字的颜色。",
-  "Your bar comes out full and empties over the global cooldown.": "你的计量条会以满条出现，并在公共冷却期间逐渐清空。",
+  "Your bar comes out full and empties over the global cooldown.": "你的施法条会以满条出现，并在公共冷却期间逐渐清空。",
   "Your frame's border glow, and its name tab's, turns red while you're in combat, whatever its Glow color. Needs a Border glow on the frame (here or on General).": "进入战斗时，你的框体边框发光及其名称标签的边框发光会变红，无论其发光颜色如何。需要框体启用边框发光（在此处或“常规”中）。",
   "Your portrait's border glow turns red while you're in combat, set into the frame or on its own, whatever its Glow color. Needs a Border glow on the portrait.": "进入战斗时，你的头像边框发光会变红，无论其发光颜色如何，嵌入框体或独立放置均可。需要头像启用边框发光。",
   "Trigger hints": "扳机键提示",
@@ -433,5 +433,8 @@
   "Use the %s look? It changes how Daylight UI looks: colors, fonts, frames and sounds. Anything you changed yourself stays.": "使用 %s 外观？它会改变 Daylight UI 的外观：颜色、字体、框体和音效。你自己更改过的设置会保留。",
   "A friendly player's class icon by their name, the one picked for that class under Unit Frames > Portrait Icons, so you can spot the healer in a crowd. Above name needs the name over the bar (or no bar); on or under it, the icon goes before the name.": "在友方玩家名字旁显示其职业图标（采用“单位框体 > 头像图标”中为该职业选定的图标），方便你在人群中一眼找到治疗者。选择“名字上方”需要名字显示在计量条上方（或不显示计量条）；名字在计量条上或下方时，图标显示在名字前面。",
   "The picture at the frame's outer end. Icon shows the icons picked on the Portrait Icons page, for players, NPCs and pets. Needs a frame at least 20 tall.": "框体外侧末端的图像。选择“图标”会显示在“头像图标”页面中选定的图标，适用于玩家、NPC 和宠物。框体高度至少需要 20。",
-  "What fills the card behind the name: the 3D model, the face, or the icons picked on the Portrait Icons page. None leaves only the unit's colors.": "名字后方卡片中显示的内容：3D 模型、面孔，或在“头像图标”页面中选定的图标。选择“无”则只保留单位本来的颜色。"
+  "What fills the card behind the name: the 3D model, the face, or the icons picked on the Portrait Icons page. None leaves only the unit's colors.": "名字后方卡片中显示的内容：3D 模型、面孔，或在“头像图标”页面中选定的图标。选择“无”则只保留单位本来的颜色。",
+  "A soft glow behind the portrait, in the Ring color you pick below.": "头像背后的柔和光晕，颜色取自下方选择的“环颜色”。",
+  "A soft ring of light spreads from a set as you hold its trigger.": "按住某组的扳机键时，会从该组扩散出一圈柔和的光圈。",
+  "Daylight UI's look on the rest of the controller's screen. The game still takes every press.": "以 Daylight UI 外观显示手柄界面的其余部分。所有按键输入仍由游戏接收。"
 }

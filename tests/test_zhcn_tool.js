@@ -1139,6 +1139,82 @@ async function main() {
     assert.equal(tool.englishLeftover('Show proc alerts', '显示触发警报'), false, 'a real translation passes');
   }
 
+  // Reviewed overrides must not clobber translations already validly present in
+  // upstream/main unless forceUpstream is requested, while still locking new or
+  // invalid entries.
+  {
+    const os = require("node:os");
+    const upRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zhcn-upstream-lock-"));
+    const keysFile = path.join(upRoot, "keys.txt");
+    const upstreamFile = path.join(upRoot, "upstream.lua");
+    const overrideFile = path.join(upRoot, "overrides.json");
+    fs.mkdirSync(path.join(upRoot, "Locales"), { recursive: true });
+    const testKeys = [
+      "Your bar comes out full and empties over the global cooldown.",
+      "Search",
+      "Trigger hints",
+    ];
+    fs.writeFileSync(keysFile, testKeys.map((k) => JSON.stringify(k)).join("\n") + "\n", "utf8");
+    fs.writeFileSync(upstreamFile, [
+      'L["Your bar comes out full and empties over the global cooldown."] = "你的施法条会以满条出现，并在公共冷却期间逐渐清空。"',
+      'L["Search"] = "Search"',
+      "",
+    ].join("\n"), "utf8");
+    fs.writeFileSync(path.join(upRoot, "Locales", "zhCN.lua"), [
+      'L["Your bar comes out full and empties over the global cooldown."] = "你的施法条会以满条出现，并在公共冷却期间逐渐清空。"',
+      'L["Search"] = "Search"',
+      'L["Trigger hints"] = "触发提示"',
+      "",
+    ].join("\n"), "utf8");
+    fs.writeFileSync(overrideFile, JSON.stringify({
+      "Your bar comes out full and empties over the global cooldown.": "你的计量条会以满条出现，并在公共冷却期间逐渐清空。",
+      "Search": "搜索",
+      "Trigger hints": "扳机键提示",
+    }, null, 2) + "\n", "utf8");
+
+    const prevRoot = process.env.ZHCN_ROOT;
+    const prevKeys = process.env.ZHCN_KEYS_FILE;
+    const prevUpstream = process.env.ZHCN_UPSTREAM_LOCALE;
+    process.env.ZHCN_ROOT = upRoot;
+    process.env.ZHCN_KEYS_FILE = keysFile;
+    process.env.ZHCN_UPSTREAM_LOCALE = upstreamFile;
+    delete require.cache[require.resolve(toolPath)];
+    try {
+      const upTool = require(toolPath);
+      upTool.override(overrideFile);
+      const afterText = fs.readFileSync(path.join(upRoot, "Locales", "zhCN.lua"), "utf8");
+      assert.match(afterText, /你的施法条会以满条出现/, "valid upstream translation must not be reverted by override()");
+      assert.doesNotMatch(afterText, /你的计量条会以满条出现/, "conflicting override must stay skipped when upstream is valid");
+      assert.match(afterText, /L\["Search"\] = "搜索"/, "invalid English entry in upstream must still be repaired by override()");
+      assert.match(afterText, /L\["Trigger hints"\] = "扳机键提示"/, "new PR entry absent from upstream must still receive override()");
+
+      const enforced = upTool.enforceReviewedOverrides({
+        "Whispers": "私聊",
+        "Trigger hints": "触发提示",
+      }, new Set(["Whispers", "Trigger hints"]), { upstreamFile });
+      assert.equal(enforced["Trigger hints"], "扳机键提示", "enforceReviewedOverrides still locks non-upstream keys");
+
+      const whispersUpstream = path.join(upRoot, "upstream-whispers.lua");
+      fs.writeFileSync(whispersUpstream, 'L["Whispers"] = "私聊"\n', "utf8");
+      const preserved = upTool.enforceReviewedOverrides({
+        "Whispers": "私聊",
+        "Trigger hints": "触发提示",
+      }, new Set(["Whispers", "Trigger hints"]), { upstreamFile: whispersUpstream });
+      assert.equal(preserved["Whispers"], "私聊", "enforceReviewedOverrides must skip keys validly translated in upstream");
+      assert.equal(preserved["Trigger hints"], "扳机键提示", "enforceReviewedOverrides still locks keys missing from upstream");
+
+      upTool.override(overrideFile, { forceUpstream: true });
+      const forcedText = fs.readFileSync(path.join(upRoot, "Locales", "zhCN.lua"), "utf8");
+      assert.match(forcedText, /你的计量条会以满条出现/, "forceUpstream=true overrides even valid upstream lines");
+    } finally {
+      if (prevRoot === undefined) delete process.env.ZHCN_ROOT; else process.env.ZHCN_ROOT = prevRoot;
+      if (prevKeys === undefined) delete process.env.ZHCN_KEYS_FILE; else process.env.ZHCN_KEYS_FILE = prevKeys;
+      if (prevUpstream === undefined) delete process.env.ZHCN_UPSTREAM_LOCALE; else process.env.ZHCN_UPSTREAM_LOCALE = prevUpstream;
+      fs.rmSync(upRoot, { recursive: true, force: true });
+      delete require.cache[require.resolve(toolPath)];
+    }
+  }
+
   console.log("zhCN tool tests: glossary path, request body, retry and failure handling passed");
 }
 
