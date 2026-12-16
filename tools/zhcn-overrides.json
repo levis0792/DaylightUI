@@ -436,5 +436,8 @@
   "What fills the card behind the name: the 3D model, the face, or the icons picked on the Portrait Icons page. None leaves only the unit's colors.": "名字后方卡片中显示的内容：3D 模型、面孔，或在“头像图标”页面中选定的图标。选择“无”则只保留单位本来的颜色。",
   "A soft glow behind the portrait, in the Ring color you pick below.": "头像背后的柔和光晕，颜色取自下方选择的“环颜色”。",
   "A soft ring of light spreads from a set as you hold its trigger.": "按住某组的扳机键时，会从该组扩散出一圈柔和的光圈。",
-  "Daylight UI's look on the rest of the controller's screen. The game still takes every press.": "以 Daylight UI 外观显示手柄界面的其余部分。所有按键输入仍由游戏接收。"
+  "Daylight UI's look on the rest of the controller's screen. The game still takes every press.": "以 Daylight UI 外观显示手柄界面的其余部分。所有按键输入仍由游戏接收。",
+  "Ctrl F": "Ctrl+F",
+  "Daylight Special": "Daylight 精选",
+  "If your character knows Disenchant, weapons and armor show what their dust, essences and shards sell for on average.": "如果你的角色学会了分解，武器和护甲会显示其分解所得的尘、精华和碎片的平均售价。"
 }

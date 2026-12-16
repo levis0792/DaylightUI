@@ -359,6 +359,14 @@ function technicalLiteralsFromSource(key, value) {
   return [...found].sort((a, b) => b.length - a.length);
 }
 
+const KEY_SHORTCUT_RE = /^(?:(?:Ctrl|Alt|Shift|Cmd|Meta)(?:\s*\+\s*|\s+|-\s*))+(?:[A-Z0-9]|F(?:[1-9]|1[0-2])|Esc|Tab|Space|Enter|Backspace|Delete|Del|Insert|Ins|Home|End|PgUp|PgDn|Up|Down|Left|Right)$/i;
+
+function sameKeyShortcut(key, value) {
+  if (!KEY_SHORTCUT_RE.test(key) || !KEY_SHORTCUT_RE.test(value)) return false;
+  const norm = (s) => s.toUpperCase().split(/[\s+-]+/).filter(Boolean).join("+");
+  return norm(key) === norm(value);
+}
+
 function englishLeftover(key, value) {
   if (!value || !/[A-Za-z]/.test(value)) return false;
   if (isLockedOverrideValue(key, value)) return false;
@@ -370,6 +378,7 @@ function englishLeftover(key, value) {
   if (raw === original && (/^([A-Za-z])\1$/.test(raw)
     || /^\d+(?:\.\d+)?(?:px|pt|ms|fps|kb|mb|gb|x|%)$/i.test(raw)
     || /^\d+\s*:\s*\d+$/.test(raw))) return false;
+  if (sameKeyShortcut(original, raw)) return false;
   // Placeholder labels such as "G%d" and "%s x%d" have no prose. English
   // letters inside a printf specifier are not an untranslated sentence.
   if (/^[%A-Za-z0-9_+./ ()-]*$/.test(String(key)) && !String(key).replace(/%%|%(?:[-+0#]*\d*(?:\.\d+)?[cdiouxXeEfgGqs])/g, "").trim().match(/[A-Za-z]{2,}/)) return false;
@@ -539,7 +548,7 @@ const PROSE_LOCKED_TERMS = new Set([
   "portrait look", "portrait ring", "set into the frame", "micro menu",
   "layer flattening", "auction house", "cast bar", "cast bars", "nameplates",
   "unit frames", "critical strike", "air totem", "earth totem", "fire totem",
-  "water totem", "general channel",
+  "water totem", "general channel", "daylight special",
 ]);
 
 function escapeRegExp(s) {
@@ -1205,7 +1214,7 @@ function buildSystemPrompt(glossary, opts = {}) {
     "Domain disambiguation rules:",
     "- Auction House: Post=上架 (never 邮寄), Buyout=一口价 (never 直购价), Deposit=保管费, Undercut=压价, Undercut by (setting)=压价幅度, Deal price=优惠价阈值 (never 成交价), Usual price=常规价格 (never mix 通常/常见/平时).",
     "- Loot Rolls: Need=需求, Greed=贪婪, Pass=放弃 (never 通过), Pick ticks=选择标记 (never 跳数), With one roll=单个掷骰时.",
-    "- UI & Bars: Fight pill=战斗胶囊 (never 药丸), portrait ring=头像环 (never 光环), Flight timer=飞行计时器, Welcome on landing=抵达欢迎, Swing timer=攻击计时条, Power bar=资源条, bar=计量条/计时条 (never 动作条 unless English says action bar), handle=控制柄; Ring color=环颜色; a ring of light / ripple=光圈 (never 光环, which means Aura in WoW).",
+    "- UI & Bars: Fight pill=战斗胶囊 (never 药丸), portrait ring=头像环 (never 光环), Flight timer=飞行计时器, Welcome on landing=抵达欢迎, Swing timer=攻击计时条, Power bar=资源条, bar=计量条/计时条 (never 动作条 unless English says action bar), handle=控制柄; Ring color=环颜色; a ring of light / ripple=光圈 (never 光环, which means Aura in WoW); Daylight Special=Daylight 精选 (preset layout name, NEVER 特价); bare keyboard shortcut badges (e.g. Ctrl F, Alt+F4)=keep compact as Ctrl+F without adding explanatory words like （搜索）.",
     "- Totems: Air totem=空气图腾, Earth totem=大地图腾, Fire totem=火焰图腾, Water totem=水之图腾.",
     "- Controller / Gamepad: Trigger / Trigger hints = 扳机键 / 扳机键提示 (NEVER 触发提示); Targeting markers (controller L/R friend/enemy indicators) = 选目标标记 (distinct from raid Target markers = 目标标记); shoulder button = 肩键.",
     "- WoW Classic / Forever windows & notices: stable = 兽栏 (NEVER 马厩); Layering = 位面 (NEVER 分层); Battle.net = 战网; Group finder = 队伍查找器 (NEVER 组队查找器); Scrapper = 拆解机; 'Game's ...' restyle switches = 游戏自带的... (keep uniform across sibling switches).",
