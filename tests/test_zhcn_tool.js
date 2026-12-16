@@ -325,6 +325,8 @@ async function main() {
   assert.equal(terminologyViolations(new Map([["Auction House", "Auction House 需要一点时间"]])).length, 1, "an English glossary term inside a Chinese value must be caught");
   assert.equal(terminologyViolations(new Map([["Request invite", "请求邀请"]])).length, 0, "verb need must not be mistaken for Need=需求");
   assert.equal(terminologyViolations(new Map([["%s needs a reload to take effect. Reload now?", "%s需要重载界面才能生效。现在重载吗？"]])).length, 0, "needs in prose must not be mistaken for Need=需求");
+  assert.equal(terminologyViolations(new Map([["Switch to Daylight Special anytime.", "随时切换到 Daylight 特价。"]])).length, 1, "Daylight Special in prose must not use 特价");
+  assert.equal(terminologyViolations(new Map([["Switch to Daylight Special anytime.", "随时切换到 Daylight 精选。"]])).length, 0, "Daylight Special in prose with Daylight 精选 passes");
 
   assert.equal(retryable({ status: 429 }), true);
   assert.equal(retryable({ status: 503 }), true);
@@ -343,6 +345,15 @@ async function main() {
   assert.equal(englishLeftover("test off", "/dui buffs test off 停止"), false, "command arguments are not UI text");
   assert.equal(englishLeftover("skins profile off", "skins profile 已关闭"), false, "addon command is not UI text");
   assert.equal(englishLeftover("Daylight UI: Bags", "Daylight UI: 背包"), false, "brand prefix stays English");
+  assert.equal(englishLeftover("Ctrl F", "Ctrl+F"), false, "bare shortcut key badge stays compact");
+  assert.equal(validTranslation("Ctrl F", "Ctrl+F"), true, "Ctrl+F translation must be valid");
+  assert.equal(englishLeftover("Ctrl K", "Ctrl+K"), false, "non-override shortcut combination stays compact");
+  assert.equal(validTranslation("Ctrl K", "Ctrl+K"), true, "non-override shortcut combination must be valid");
+  assert.equal(englishLeftover("Alt F4", "Alt+F4"), false, "Alt+F4 shortcut stays compact");
+  assert.equal(englishLeftover("Shift+Tab", "Shift+Tab"), false, "Shift+Tab shortcut stays compact");
+  assert.equal(englishLeftover("Ctrl K", "Alt+K"), true, "mismatched shortcut key must remain rejected");
+  assert.equal(englishLeftover("Ctrl-click", "Ctrl-click"), true, "action phrase Ctrl-click must remain rejected");
+  assert.equal(englishLeftover("Ctrl page", "Ctrl page"), true, "Ctrl page label must remain rejected");
 
   // Technical literal bypass rules (.toc / .lua files and quoted syntax headers)
   const tocSource = 'Its .toc should say "## Category: %s" and "## Group: %s", so it sits under the plugins\' heading in the AddOns list.';
