@@ -458,7 +458,7 @@ jobs:
         id: changes
         env:
           UPSTREAM_SHORT: ${{ steps.upstream.outputs.short }}
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GH_PR_TOKEN || github.token }}
         shell: bash
         run: |
           set -euo pipefail
