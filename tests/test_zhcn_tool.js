@@ -298,6 +298,18 @@ async function main() {
     "Versatility": "全能",
     "Enchant": "附魔",
     "World quest": "世界任务",
+    "Loadout": "配置",
+    "Big defensives": "大型防御技能",
+    "Talking head voices": "对话头像语音",
+    "Boss warnings": "首领预警",
+    "Endeavors": "文化节",
+    "Follower Dungeons": "追随者地下城",
+    "House": "住宅",
+    "Plunderstore": "霸业商城",
+    "Recrafting": "再造",
+    "Recruit a friend": "招募战友",
+    "Ascendant Venomstone": "晋升毒液石",
+    "Weyrnstone": "军营之石",
   };
   for (const [key, value] of Object.entries(expandedGlossary)) {
     assert.ok(glossary[key] === value || (Array.isArray(glossary[key]) && glossary[key].includes(value)), "expanded glossary must lock " + JSON.stringify(key));
@@ -327,6 +339,26 @@ async function main() {
   assert.equal(terminologyViolations(new Map([["%s needs a reload to take effect. Reload now?", "%s需要重载界面才能生效。现在重载吗？"]])).length, 0, "needs in prose must not be mistaken for Need=需求");
   assert.equal(terminologyViolations(new Map([["Switch to Daylight Special anytime.", "随时切换到 Daylight 特价。"]])).length, 1, "Daylight Special in prose must not use 特价");
   assert.equal(terminologyViolations(new Map([["Switch to Daylight Special anytime.", "随时切换到 Daylight 精选。"]])).length, 0, "Daylight Special in prose with Daylight 精选 passes");
+  assert.equal(terminologyViolations(new Map([["Choose a loadout.", "选择配置方案。"]])).length, 1);
+  assert.equal(terminologyViolations(new Map([["Loadouts", "配置方案"]])).length, 1);
+  assert.equal(terminologyViolations(new Map([["Choose a loadout.", "选择配置。"]])).length, 0);
+  assert.equal(terminologyViolations(new Map([["Move big defensives.", "移动重要防御技能。"]])).length, 1);
+  assert.equal(terminologyViolations(new Map([["Enable Talking head voices.", "启用对话头像。"]])).length, 1);
+  assert.equal(terminologyViolations(new Map([["View both houses.", "查看两处房屋。"]])).length, 1);
+  assert.equal(terminologyViolations(new Map([["Visit both Auction Houses.", "前往两处拍卖行。"]])).length, 0);
+  assert.equal(terminologyViolations(new Map([["Heal over time", "持续治疗"], ["PvP rating", "PvP 评级"], ["Press a key", "按下任意键"]])).length, 0);
+  const demonDescription = "The demon Wrong demon out asks for. Auto: the Felguard if you can summon it, else any demon is fine.";
+  const reviewed = enforceReviewedOverrides({}, new Set([
+    "Healer mana grows up", "Big defensives up / down", "Big defensive icons per row", "over time", "%s (over time)",
+    "%s over time", "Rating", "Your best key: +%d", "Wrong demon out", demonDescription,
+  ]));
+  assert.match(reviewed["Healer mana grows up"], /法力条.*向上延伸/);
+  assert.equal(reviewed["Big defensives up / down"], "大型防御技能 上/下");
+  assert.equal(reviewed["Big defensive icons per row"], "每行大型防御技能图标数");
+  for (const key of ["over time", "%s (over time)", "%s over time"]) assert.match(reviewed[key], /超时/);
+  assert.equal(reviewed.Rating, "评分");
+  assert.equal(reviewed["Your best key: +%d"], "你的最佳钥石：+%d");
+  assert.ok(reviewed[demonDescription].includes(`“${reviewed["Wrong demon out"]}”`));
 
   assert.equal(retryable({ status: 429 }), true);
   assert.equal(retryable({ status: 503 }), true);
@@ -1104,7 +1136,9 @@ async function main() {
     const sample = [
       'DUI.AddLanguage("zhCN", function(L)',
       'L["First"] = "一"',
+      '',
       ' L["Stray"] = "旧"',
+      '',
       'L["Last"] = "三"',
       'end)',
       '',
@@ -1128,6 +1162,7 @@ async function main() {
       const updated = fs.readFileSync(path.join(applyRoot, "Locales", "zhCN.lua"), "utf8");
       assert.match(updated, /^L\["Stray"\] = "新"$/m, "applyData must match and normalize stray leading whitespace");
       assert.doesNotMatch(updated, /^ L\["Stray"\]/m, "stray leading whitespace must be removed");
+      assert.equal(updated, sample.replace(' L["Stray"] = "旧"', 'L["Stray"] = "新"'), "replacing a reviewed line keeps adjacent blank lines");
     } finally {
       if (prevRoot === undefined) delete process.env.ZHCN_ROOT; else process.env.ZHCN_ROOT = prevRoot;
       if (prevKeys === undefined) delete process.env.ZHCN_KEYS_FILE; else process.env.ZHCN_KEYS_FILE = prevKeys;

@@ -549,6 +549,10 @@ const PROSE_LOCKED_TERMS = new Set([
   "layer flattening", "auction house", "cast bar", "cast bars", "nameplates",
   "unit frames", "critical strike", "air totem", "earth totem", "fire totem",
   "water totem", "general channel", "daylight special",
+  "loadout", "loadouts", "big defensive", "big defensives", "phase icon",
+  "talking head", "talking heads", "talking head voices", "boss warnings",
+  "endeavors", "follower dungeons", "house", "houses", "auction houses",
+  "plunderstore", "recrafting", "recruit a friend", "ascendant venomstone", "weyrnstone",
 ]);
 
 function escapeRegExp(s) {
@@ -584,6 +588,10 @@ function terminologyViolations(entries) {
     .map(straightenValue)
     .filter((item) => item && hasHan(item));
   const straighten = (s) => straightenValue(s);
+  const matchesTerm = (term, expectedValues, actual) => {
+    const text = /^loadouts?$/i.test(term) ? actual.replaceAll("配置方案", "") : actual;
+    return expectedValues.some((expected) => text.includes(expected));
+  };
 
   // 1) Exact-key check for every glossary entry with Chinese target.
   for (const [term, expectedRaw] of Object.entries(glossary)) {
@@ -593,8 +601,7 @@ function terminologyViolations(entries) {
     if (Object.prototype.hasOwnProperty.call(overrides, term)) continue;
     const rawActual = String(entries.get(term) || "");
     const actual = straighten(rawActual);
-    const matched = expectedValues.find((expected) => actual === expected || actual.includes(expected));
-    if (matched) continue;
+    if (matchesTerm(term, expectedValues, actual)) continue;
     violations.push({ key: term, term, value: rawActual, expected: expectedRaw });
   }
 
@@ -621,7 +628,7 @@ function terminologyViolations(entries) {
       rule.re.lastIndex = 0;
       if (!rule.re.test(maskedKey)) continue;
       maskedKey = maskedKey.replace(rule.re, (m) => " ".repeat(m.length));
-      if (!rule.expectedValues.some((expected) => actual.includes(expected))) {
+      if (!matchesTerm(rule.term, rule.expectedValues, actual)) {
         violations.push({ key, term: rule.term, value: rawActual, expected: rule.expectedRaw });
       }
     }
@@ -742,7 +749,7 @@ function applyData(data, label, opts = {}) {
   for (const [k, v] of toApply) {
     if (!entries.has(k)) continue;
     const quoted = escapeRegExp(luaQuote(k));
-    const lineRe = new RegExp("^\\s*L\\[" + quoted + "\\]\\s*=\\s*\"(?:\\\\.|[^\"\\\\])*\"\\s*$", "m");
+    const lineRe = new RegExp("^[ \\t]*L\\[" + quoted + "\\][ \\t]*=[ \\t]*\"(?:\\\\.|[^\"\\\\])*\"[ \\t]*$", "m");
     // Use a replacement callback so '$' sequences in translations are never
     // interpreted as RegExp replacement tokens ($&, $$, $1, etc.).
     out = out.replace(lineRe, () => `L[${luaQuote(k)}] = ${luaQuote(v)}`);
@@ -1214,7 +1221,9 @@ function buildSystemPrompt(glossary, opts = {}) {
     "Domain disambiguation rules:",
     "- Auction House: Post=上架 (never 邮寄), Buyout=一口价 (never 直购价), Deposit=保管费, Undercut=压价, Undercut by (setting)=压价幅度, Deal price=优惠价阈值 (never 成交价), Usual price=常规价格 (never mix 通常/常见/平时).",
     "- Loot Rolls: Need=需求, Greed=贪婪, Pass=放弃 (never 通过), Pick ticks=选择标记 (never 跳数), With one roll=单个掷骰时.",
-    "- UI & Bars: Fight pill=战斗胶囊 (never 药丸), portrait ring=头像环 (never 光环), Flight timer=飞行计时器, Welcome on landing=抵达欢迎, Swing timer=攻击计时条, Power bar=资源条, bar=计量条/计时条 (never 动作条 unless English says action bar), handle=控制柄; Ring color=环颜色; a ring of light / ripple=光圈 (never 光环, which means Aura in WoW); Daylight Special=Daylight 精选 (preset layout name, NEVER 特价); bare keyboard shortcut badges (e.g. Ctrl F, Alt+F4)=keep compact as Ctrl+F without adding explanatory words like （搜索）.",
+    "- UI & Bars: Fight pill=战斗胶囊 (never 药丸), portrait ring=头像环 (never 光环), Flight timer=飞行计时器, Welcome on landing=抵达欢迎, Swing timer=攻击计时条, Power bar=资源条, bar=计量条/计时条 except action bars and controller trigger bars=动作条, handle=控制柄; Ring color=环颜色; a ring of light / ripple=光圈 (never 光环, which means Aura in WoW); Daylight Special=Daylight 精选 (preset layout name, NEVER 特价); bare keyboard shortcut badges (e.g. Ctrl F, Alt+F4)=keep compact as Ctrl+F without adding explanatory words like （搜索）.",
+    "- Unit frames: healer thresholds refer to 法力值, not health. A list grows up=向上延伸. Up / down and left / right are position offsets 上/下 and 左/右, not availability or alignment. Icons per row is a count; time left only under a minute hides only the timer, not the icon.",
+    "- Mythic+ runs: key=钥石, rating=评分, best here=本地下城最佳成绩, over time=超时. Do not apply these to key bindings, PvP ratings or periodic damage/healing. A player's place is 地点. Talent loadout=配置, not 配装, 方案 or 配置方案. In specialization profile messages the first %s names a 专精, not a place.",
     "- Totems: Air totem=空气图腾, Earth totem=大地图腾, Fire totem=火焰图腾, Water totem=水之图腾.",
     "- Controller / Gamepad: Trigger / Trigger hints = 扳机键 / 扳机键提示 (NEVER 触发提示); Targeting markers (controller L/R friend/enemy indicators) = 选目标标记 (distinct from raid Target markers = 目标标记); shoulder button = 肩键.",
     "- WoW Classic / Forever windows & notices: stable = 兽栏 (NEVER 马厩); Layering = 位面 (NEVER 分层); Battle.net = 战网; Group finder = 队伍查找器 (NEVER 组队查找器); Scrapper = 拆解机; 'Game's ...' restyle switches = 游戏自带的... (keep uniform across sibling switches).",
